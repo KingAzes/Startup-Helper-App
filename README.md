@@ -53,7 +53,7 @@ diorite/
 Open the `diorite` folder in **VS Code**, open the Terminal (`Ctrl + ~`), and create a virtual environment (Python 3.13 recommended for full binary wheel compatibility):
 
 ```powershell
-py -3.13 -m venv venv
+py -3.14 -m venv venv
 .env\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
