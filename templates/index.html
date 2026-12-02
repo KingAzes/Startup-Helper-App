@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block title %}Diorite — US Startup Profit Prediction & Financial Intelligence{% endblock %}
+
+{% block content %}
+<main>
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div>
+                <div class="eyebrow">Predictive Business Intelligence &middot; USD ($)</div>
+                <h1 class="hero-title">
+                    Forecast Startup <span class="highlight">Profit</span> Before You Burn Capital.
+                </h1>
+                <p class="hero-lead">
+                    <strong>Diorite</strong> transforms R&amp;D, Administration, and Marketing budgets across key US startup hubs into accurate net profit projections using Ordinary Least Squares Multiple Linear Regression.
+                </p>
+
+                <div class="hero-cta">
+                    {% if user %}
+                        <a href="/dashboard" class="btn btn-primary btn-lg">Open Prediction Dashboard &rarr;</a>
+                    {% else %}
+                        <a href="/login" class="btn btn-primary btn-lg">Get Started — Login &rarr;</a>
+                        <a href="/register" class="btn btn-light btn-lg">Create Free Account</a>
+                    {% endif %}
+                    <a href="#model" class="btn btn-ghost btn-lg">Inspect AI Model</a>
+                </div>
+
+                <div class="hero-badges">
+                    <div class="metric-chip">Model Accuracy: <strong>R&sup2; = {{ meta.metrics.r2_score }} ({{ meta.metrics.r2_percent }}%)</strong></div>
+                    <div class="metric-chip">Dataset: <strong>{{ meta.total_rows }} US Startups</strong></div>
+                    <div class="metric-chip">Storage: <strong>PostgreSQL Private Vault</strong></div>
+                </div>
+            </div>
+
+            <div class="hero-visual-card">
+                <div class="panel-strip">
+                    <span>OLS Regression Engine v1.0</span>
+                    <span style="color:#B60000;">LIVE BENCHMARK</span>
+                </div>
+
+                <div class="formula-box">
+                    <span class="hl-red">Profit ($)</span> = {{ "{:,.2f}".format(meta.intercept) }}<br>
+                    &nbsp;&nbsp;+ <span class="hl-red">{{ meta.coefficients["R&D Spend"] }}</span> &times; (R&amp;D Spend)<br>
+                    &nbsp;&nbsp;+ <span class="hl-red">{{ meta.coefficients["Administration"] }}</span> &times; (Administration)<br>
+                    &nbsp;&nbsp;+ <span class="hl-red">{{ meta.coefficients["Marketing Spend"] }}</span> &times; (Marketing Spend)<br>
+                    &nbsp;&nbsp;{{ meta.coefficients["State_Florida"] }} &times; (Florida) + {{ meta.coefficients["State_New York"] }} &times; (New York)
+                </div>
+
+                <div class="mini-metric-grid">
+                    <div class="mini-metric">
+                        <div class="mini-metric-label">R&sup2; Determination</div>
+                        <div class="mini-metric-value accent">{{ meta.metrics.r2_percent }}%</div>
+                    </div>
+                    <div class="mini-metric">
+                        <div class="mini-metric-label">Mean Abs. Error (MAE)</div>
+                        <div class="mini-metric-value">${{ "{:,.2f}".format(meta.metrics.mae) }}</div>
+                    </div>
+                    <div class="mini-metric">
+                        <div class="mini-metric-label">Root MSE (RMSE)</div>
+                        <div class="mini-metric-value">${{ "{:,.2f}".format(meta.metrics.rmse) }}</div>
+                    </div>
+                    <div class="mini-metric">
+                        <div class="mini-metric-label">Baseline State</div>
+                        <div class="mini-metric-value">California</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KEY FEATURES SECTION -->
+    <section id="features" class="section">
+        <div class="container">
+            <div class="section-header">
+                <div class="eyebrow">Why Diorite</div>
+                <h2 class="section-title">Built for Founders, Analysts &amp; Venture Teams</h2>
+                <p class="section-desc">
+                    Stop guessing how capital allocation impacts bottom-line performance. Diorite combines statistical rigor with a fast, isolated workspace.
+                </p>
+            </div>
+
+            <div class="grid-3">
+                <article class="card feature-card">
+                    <div class="feature-icon">01</div>
+                    <h3>Instant Profit Simulation</h3>
+                    <p>
+                        Input quarterly or annual R&amp;D, Administration, and Marketing budgets alongside state jurisdiction to obtain immediate USD profit estimates.
+                    </p>
+                </article>
+
+                <article class="card feature-card">
+                    <div class="feature-icon">02</div>
+                    <h3>Private Scenario Portfolio</h3>
+                    <p>
+                        Every account gets an isolated PostgreSQL workspace to create, search, filter, edit, recalculate, and export startup budget scenarios to CSV.
+                    </p>
+                </article>
+
+                <article class="card feature-card">
+                    <div class="feature-icon">03</div>
+                    <h3>Transparent Econometrics</h3>
+                    <p>
+                        Inspect exact feature weights, One-Hot Encoding baselines, and residual error metrics directly on the platform with zero black-box guesswork.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- DATASET SHOWCASE SECTION -->
+    <section id="dataset" class="section">
+        <div class="container">
+            <div class="section-header">
+                <div class="eyebrow">Training Corpus</div>
+                <h2 class="section-title">Dataset Showcase: 50 US Startups Financial Records</h2>
+                <p class="section-desc">
+                    Trained on <strong>50_Startups_dataset.csv</strong> containing 50 audited startup records across New York, California, and Florida with zero missing values.
+                </p>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:24px;">
+                <div class="card card-solid">
+                    <h3 style="margin-bottom:6px;">Feature Statistical Summary (USD)</h3>
+                    <p style="font-size:0.88rem; color:#4A4A55; margin-bottom:16px;">
+                        Redundant index column <code>Unnamed: 0</code> is dropped during preprocessing. <strong>R&amp;D Spend</strong> exhibits the strongest linear correlation with Profit (<strong>r = {{ meta.correlations["R&D Spend"] }}</strong>).
+                    </p>
+                    <div class="data-table-wrap">
+                        <table class="diorite-table">
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Min ($)</th>
+                                    <th>Mean ($)</th>
+                                    <th>Max ($)</th>
+                                    <th>Corr. (r)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>R&amp;D Spend</strong></td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.rd_spend.min) }}</td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.rd_spend.mean) }}</td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.rd_spend.max) }}</td>
+                                    <td class="mono" style="color:#B60000; font-weight:700;">{{ meta.correlations["R&D Spend"] }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Administration</strong></td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.administration.min) }}</td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.administration.mean) }}</td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.administration.max) }}</td>
+                                    <td class="mono">{{ meta.correlations["Administration"] }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Marketing Spend</strong></td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.marketing_spend.min) }}</td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.marketing_spend.mean) }}</td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.marketing_spend.max) }}</td>
+                                    <td class="mono">{{ meta.correlations["Marketing Spend"] }}</td>
+                                </tr>
+                                <tr style="background:#F8F8FA;">
+                                    <td><strong>Profit (Target)</strong></td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.profit.min) }}</td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.profit.mean) }}</td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.dataset_stats.profit.max) }}</td>
+                                    <td class="mono">1.0000</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card card-solid">
+                    <h3 style="margin-bottom:6px;">Average Profit by US State</h3>
+                    <p style="font-size:0.88rem; color:#4A4A55; margin-bottom:16px;">
+                        Balanced regional representation: <strong>New York ({{ meta.state_counts["New York"] }})</strong>, <strong>California ({{ meta.state_counts["California"] }})</strong>, and <strong>Florida ({{ meta.state_counts["Florida"] }})</strong>.
+                    </p>
+                    <div class="chart-box">
+                        <canvas id="landingStateChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI MODEL ARCHITECTURE SECTION -->
+    <section id="model" class="section">
+        <div class="container">
+            <div class="section-header">
+                <div class="eyebrow">AI Architecture &amp; Evaluation</div>
+                <h2 class="section-title">Multiple Linear Regression &amp; One-Hot Encoding Pipeline</h2>
+                <p class="section-desc">
+                    Because startup profit scales linearly with R&amp;D and marketing investment, Ordinary Least Squares (OLS) regression delivers high interpretability and strong generalization without overfitting small tabular datasets.
+                </p>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:24px;">
+                <div class="card card-accent">
+                    <div class="mini-metric-label">R&sup2; Score (Test Set)</div>
+                    <div class="mini-metric-value accent" style="font-size:1.85rem;">{{ meta.metrics.r2_score }}</div>
+                    <p style="font-size:0.82rem; color:#4A4A55; margin-top:6px;">Explains {{ meta.metrics.r2_percent }}% of profit variance.</p>
+                </div>
+                <div class="card">
+                    <div class="mini-metric-label">Mean Absolute Error</div>
+                    <div class="mini-metric-value" style="font-size:1.85rem;">${{ "{:,.2f}".format(meta.metrics.mae) }}</div>
+                    <p style="font-size:0.82rem; color:#4A4A55; margin-top:6px;">Average absolute dollar deviation.</p>
+                </div>
+                <div class="card">
+                    <div class="mini-metric-label">Root Mean Sq. Error</div>
+                    <div class="mini-metric-value" style="font-size:1.85rem;">${{ "{:,.2f}".format(meta.metrics.rmse) }}</div>
+                    <p style="font-size:0.82rem; color:#4A4A55; margin-top:6px;">Standard deviation of residuals.</p>
+                </div>
+                <div class="card">
+                    <div class="mini-metric-label">Mean Squared Error</div>
+                    <div class="mini-metric-value" style="font-size:1.45rem;">{{ "{:,.0f}".format(meta.metrics.mse) }}</div>
+                    <p style="font-size:0.82rem; color:#4A4A55; margin-top:6px;">Evaluated on {{ meta.split_ratio }}.</p>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card card-solid">
+                    <h3 style="margin-bottom:8px;">Preprocessing &amp; Learned Coefficients</h3>
+                    <p style="font-size:0.88rem; color:#4A4A55; margin-bottom:14px;">
+                        Categorical variable <code>State</code> is transformed via <code>OneHotEncoder(drop='first')</code> to prevent multicollinearity (dummy variable trap), setting <strong>California</strong> as the reference baseline.
+                    </p>
+                    <div class="data-table-wrap">
+                        <table class="diorite-table">
+                            <thead>
+                                <tr>
+                                    <th>Parameter / Feature</th>
+                                    <th>Encoding / Type</th>
+                                    <th>Coefficient (&beta;)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Intercept (&beta;<sub>0</sub>)</strong></td>
+                                    <td>Baseline (California)</td>
+                                    <td class="mono">${{ "{:,.2f}".format(meta.intercept) }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>R&amp;D Spend (&beta;<sub>1</sub>)</strong></td>
+                                    <td>Continuous Numeric</td>
+                                    <td class="mono" style="color:#B60000; font-weight:700;">+{{ meta.coefficients["R&D Spend"] }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Administration (&beta;<sub>2</sub>)</strong></td>
+                                    <td>Continuous Numeric</td>
+                                    <td class="mono">+{{ meta.coefficients["Administration"] }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Marketing Spend (&beta;<sub>3</sub>)</strong></td>
+                                    <td>Continuous Numeric</td>
+                                    <td class="mono">+{{ meta.coefficients["Marketing Spend"] }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>State: Florida (&beta;<sub>4</sub>)</strong></td>
+                                    <td>One-Hot Binary [0, 1]</td>
+                                    <td class="mono">{{ meta.coefficients["State_Florida"] }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>State: New York (&beta;<sub>5</sub>)</strong></td>
+                                    <td>One-Hot Binary [0, 1]</td>
+                                    <td class="mono">+{{ meta.coefficients["State_New York"] }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card card-solid">
+                    <h3 style="margin-bottom:8px;">Test Set: Actual vs. Predicted Profit</h3>
+                    <p style="font-size:0.88rem; color:#4A4A55; margin-bottom:14px;">
+                        Comparison across the 10 held-out test startups (20% split, <code>random_state=0</code>).
+                    </p>
+                    <div class="chart-box">
+                        <canvas id="landingModelChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.DIORITE_MODEL_META = {{ meta | tojson }};
+</script>
+{% endblock %}

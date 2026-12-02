@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — Diorite{% endblock %}
+
+{% block content %}
+<main class="section" style="flex:1; display:flex; align-items:center;">
+    <div class="container">
+        <div class="card contact-card card-accent">
+            <div class="eyebrow">Creator &amp; Maintainer</div>
+            <h1 class="section-title" style="margin-bottom:10px;">About the Developer</h1>
+            <p class="section-desc">
+                Diorite was architected and built as an integrated full-stack Artificial Intelligence web application combining FastAPI, Scikit-Learn Multiple Linear Regression, and PostgreSQL.
+            </p>
+
+            <div class="contact-meta-grid">
+                <div class="contact-meta-item">
+                    <div class="contact-meta-label">Name</div>
+                    <div class="contact-meta-value">Razzes</div>
+                </div>
+
+                <div class="contact-meta-item">
+                    <div class="contact-meta-label">Student ID (NIM)</div>
+                    <div class="contact-meta-value mono">32240199</div>
+                </div>
+
+                <div class="contact-meta-item">
+                    <div class="contact-meta-label">Role</div>
+                    <div class="contact-meta-value">Owner</div>
+                </div>
+
+                <div class="contact-meta-item">
+                    <div class="contact-meta-label">GitHub Repository Profile</div>
+                    <div class="contact-meta-value" style="font-size:1rem;">
+                        <a href="https://github.com/KingAzes" target="_blank" rel="noopener noreferrer"
+                           style="color:#B60000; text-decoration:underline;">
+                            github.com/KingAzes &nearr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:10px;">
+                <a href="https://github.com/KingAzes" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                    Visit GitHub Profile &nearr;
+                </a>
+                <a href="/" class="btn btn-light">&larr; Back to Home</a>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

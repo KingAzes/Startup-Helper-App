@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — Diorite{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+{% endblock %}
+
+{% block content %}
+<main class="dash-wrap">
+    <div class="container">
+        <div class="dash-top">
+            <div>
+                <div class="eyebrow">Administrator Console</div>
+                <h1>Security &amp; Password Reset Approvals</h1>
+                <p>Review forgot-password tickets, approve temporary credential generation, and audit outbound recovery emails.</p>
+            </div>
+            <a href="/dashboard" class="btn btn-light">Go to Prediction Dashboard &rarr;</a>
+        </div>
+
+        <!-- ADMIN KPI STRIP -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Registered Users</div>
+                <div class="kpi-value">{{ stats.total_users }}</div>
+                <div class="kpi-sub">Active Diorite accounts</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Total AI Predictions</div>
+                <div class="kpi-value">{{ stats.total_predictions }}</div>
+                <div class="kpi-sub">Across all workspaces</div>
+            </div>
+            <div class="kpi-card kpi-highlight">
+                <div class="kpi-label">Pending Reset Approvals</div>
+                <div class="kpi-value">{{ stats.pending_resets }}</div>
+                <div class="kpi-sub">Awaiting admin review</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Recovery Emails Sent</div>
+                <div class="kpi-value">{{ stats.emails_sent }}</div>
+                <div class="kpi-sub">Logged in PostgreSQL outbox</div>
+            </div>
+        </div>
+
+        <!-- PASSWORD RESET APPROVAL QUEUE -->
+        <section class="card card-solid" style="margin-bottom:26px;">
+            <div class="panel-strip">
+                <span>Password Reset Approval Queue</span>
+                <span>APPROVAL TRIGGERS EMAIL DISPATCH</span>
+            </div>
+
+            <div class="data-table-wrap">
+                <table class="diorite-table">
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>User &amp; Email</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Temp Password / Note</th>
+                            <th>Decision</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if reset_requests %}
+                            {% for req in reset_requests %}
+                            <tr id="reset-row-{{ req.id }}">
+                                <td class="mono">
+                                    <strong>#{{ req.id }}</strong>
+                                    <div style="font-size:0.74rem; color:#4A4A55;">{{ req.created_at }}</div>
+                                </td>
+                                <td>
+                                    <strong>{{ req.user_name }}</strong>
+                                    <div class="mono" style="font-size:0.8rem; color:#4A4A55;">{{ req.email }}</div>
+                                </td>
+                                <td>{{ req.reason }}</td>
+                                <td>
+                                    <span class="status-pill status-{{ req.status }}">{{ req.status }}</span>
+                                </td>
+                                <td class="mono" style="font-size:0.82rem;">
+                                    {% if req.generated_temp_password %}
+                                        <span style="color:#B60000; font-weight:700;">{{ req.generated_temp_password }}</span><br>
+                                    {% endif %}
+                                    <span style="color:#4A4A55;">{{ req.admin_note or '-' }}</span>
+                                </td>
+                                <td>
+                                    {% if req.status == 'pending' %}
+                                        <div class="action-group">
+                                            <button type="button" class="btn btn-primary btn-sm"
+                                                    data-approve-id="{{ req.id }}">
+                                                Approve &amp; Email
+                                            </button>
+                                            <button type="button" class="btn btn-dark btn-sm"
+                                                    data-reject-id="{{ req.id }}">
+                                                Reject
+                                            </button>
+                                        </div>
+                                    {% else %}
+                                        <span class="mono" style="font-size:0.78rem; color:#4A4A55;">
+                                            Reviewed {{ req.reviewed_at }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding:28px; color:#4A4A55; font-weight:600;">
+                                    No password reset requests submitted yet.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- OUTBOUND EMAIL LOGS (SMTP / LOCAL OUTBOX) -->
+        <section class="card card-solid">
+            <div class="panel-strip">
+                <span>Outbound Recovery Email Log (PostgreSQL)</span>
+                <span>SMTP + LOCAL OUTBOX AUDIT</span>
+            </div>
+
+            {% if email_logs %}
+                {% for log in email_logs %}
+                <div class="email-log-card">
+                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <strong>To:</strong> <span class="mono">{{ log.recipient_email }}</span> &middot;
+                            <strong>Subject:</strong> {{ log.subject }}
+                        </div>
+                        <div class="mono" style="font-size:0.78rem;">
+                            <span class="state-pill">{{ log.delivery_mode }}</span> &middot; {{ log.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </div>
+                    </div>
+                    <div class="email-log-body">{{ log.body }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:#4A4A55; font-weight:600;">No recovery emails dispatched yet. Approve a pending password reset request above to dispatch an email.</p>
+            {% endif %}
+        </section>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-approve-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            const id = btn.dataset.approveId;
+            btn.disabled = true;
+            btn.textContent = "Dispatching...";
+            try {
+                const res = await fetch(`/api/admin/reset-requests/${id}/approve`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ admin_note: "Verified & approved by administrator" }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Approval failed.");
+                window.showToast(data.message, "success");
+                setTimeout(() => window.location.reload(), 900);
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = "Approve & Email";
+                window.showToast(err.message, "error");
+            }
+        });
+    });
+
+    document.querySelectorAll("[data-reject-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            const id = btn.dataset.rejectId;
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/admin/reset-requests/${id}/reject`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ admin_note: "Request declined by administrator" }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Rejection failed.");
+                window.showToast(data.message, "success");
+                setTimeout(() => window.location.reload(), 800);
+            } catch (err) {
+                btn.disabled = false;
+                window.showToast(err.message, "error");
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

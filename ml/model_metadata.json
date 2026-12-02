@@ -1,0 +1,131 @@
+{
+  "model_name": "Multiple Linear Regression (OLS)",
+  "dataset_name": "50 Startups Financial Dataset",
+  "total_rows": 50,
+  "train_rows": 40,
+  "test_rows": 10,
+  "split_ratio": "80% Train / 20% Test",
+  "random_state": 0,
+  "features": [
+    "R&D Spend",
+    "Administration",
+    "Marketing Spend",
+    "State"
+  ],
+  "target": "Profit",
+  "encoding": "OneHotEncoder (drop='first', baseline='California')",
+  "metrics": {
+    "r2_score": 0.9347,
+    "r2_percent": 93.47,
+    "mae": 7514.29,
+    "mse": 83502864.03,
+    "rmse": 9137.99
+  },
+  "intercept": 42554.18,
+  "coefficients": {
+    "R&D Spend": 0.7735,
+    "Administration": 0.0329,
+    "Marketing Spend": 0.0366,
+    "State_Florida": -959.2842,
+    "State_New York": 699.3691
+  },
+  "correlations": {
+    "R&D Spend": 0.9729,
+    "Administration": 0.2007,
+    "Marketing Spend": 0.7478
+  },
+  "dataset_stats": {
+    "rd_spend": {
+      "min": 0.1,
+      "mean": 73721.72,
+      "max": 165349.3
+    },
+    "administration": {
+      "min": 51283.24,
+      "mean": 121344.74,
+      "max": 182645.66
+    },
+    "marketing_spend": {
+      "min": 0.1,
+      "mean": 211025.2,
+      "max": 471784.2
+    },
+    "profit": {
+      "min": 14681.5,
+      "mean": 112012.74,
+      "max": 192261.93
+    }
+  },
+  "state_counts": {
+    "New York": 17,
+    "California": 17,
+    "Florida": 16
+  },
+  "state_avg_profit": {
+    "California": 103905.28,
+    "Florida": 118774.12,
+    "New York": 113756.55
+  },
+  "test_comparison": [
+    {
+      "sample": "Startup #1",
+      "actual": 103282.48,
+      "predicted": 103015.3,
+      "error": 267.18
+    },
+    {
+      "sample": "Startup #2",
+      "actual": 144259.5,
+      "predicted": 132582.38,
+      "error": 11677.12
+    },
+    {
+      "sample": "Startup #3",
+      "actual": 146122.05,
+      "predicted": 132447.84,
+      "error": 13674.21
+    },
+    {
+      "sample": "Startup #4",
+      "actual": 77798.93,
+      "predicted": 71976.2,
+      "error": 5822.73
+    },
+    {
+      "sample": "Startup #5",
+      "actual": 191050.49,
+      "predicted": 178537.58,
+      "error": 12512.91
+    },
+    {
+      "sample": "Startup #6",
+      "actual": 105008.41,
+      "predicted": 116161.34,
+      "error": -11152.93
+    },
+    {
+      "sample": "Startup #7",
+      "actual": 81229.16,
+      "predicted": 67851.79,
+      "error": 13377.37
+    },
+    {
+      "sample": "Startup #8",
+      "actual": 97483.66,
+      "predicted": 98791.83,
+      "error": -1308.17
+    },
+    {
+      "sample": "Startup #9",
+      "actual": 110352.35,
+      "predicted": 113969.54,
+      "error": -3617.19
+    },
+    {
+      "sample": "Startup #10",
+      "actual": 166188.04,
+      "predicted": 167921.17,
+      "error": -1733.13
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Account Profile — Diorite{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+{% endblock %}
+
+{% block content %}
+<main class="dash-wrap">
+    <div class="container">
+        <div class="dash-top">
+            <div>
+                <div class="eyebrow">Account Settings</div>
+                <h1>Profile &amp; Security</h1>
+                <p>Manage your personal details and update your Diorite password.</p>
+            </div>
+            <a href="/dashboard" class="btn btn-light">&larr; Back to Dashboard</a>
+        </div>
+
+        <div class="grid-2">
+            <!-- EDIT PROFILE CARD -->
+            <section class="card card-solid">
+                <div class="panel-strip">
+                    <span>Personal Information</span>
+                    <span class="mono">{{ user.email }}</span>
+                </div>
+
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label class="form-label" for="profFullName">Full Name</label>
+                        <input class="form-input" type="text" id="profFullName"
+                               value="{{ user.full_name }}" required minlength="2">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="profEmail">Email Address (Read-Only)</label>
+                        <input class="form-input mono" type="email" id="profEmail"
+                               value="{{ user.email }}" disabled style="background:#F3F3F6;">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="profCompany">Company / Organization</label>
+                        <input class="form-input" type="text" id="profCompany"
+                               value="{{ user.company_name or '' }}" placeholder="e.g. Northstar Ventures">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="profBio">Analyst Bio / Notes</label>
+                        <textarea class="form-textarea" id="profBio" rows="3"
+                                  placeholder="Your role or focus area...">{{ user.bio or '' }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="saveProfileBtn">Save Profile Changes</button>
+                </form>
+            </section>
+
+            <!-- CHANGE PASSWORD CARD -->
+            <section class="card card-accent">
+                <div class="panel-strip">
+                    <span>Change Password</span>
+                    <span style="color:#B60000;">BCRYPT PROTECTED</span>
+                </div>
+
+                <form id="passwordForm">
+                    <div class="form-group">
+                        <label class="form-label" for="currentPassword">Current Password</label>
+                        <input class="form-input" type="password" id="currentPassword" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="newPassword">New Password</label>
+                        <input class="form-input" type="password" id="newPassword"
+                               placeholder="Minimum 6 characters" required minlength="6">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="confirmNewPassword">Confirm New Password</label>
+                        <input class="form-input" type="password" id="confirmNewPassword"
+                               placeholder="Re-enter new password" required minlength="6">
+                    </div>
+
+                    <button type="submit" class="btn btn-dark" id="changePasswordBtn">Update Password</button>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const profileForm = document.getElementById("profileForm");
+    const passwordForm = document.getElementById("passwordForm");
+
+    if (profileForm) {
+        profileForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                full_name: document.getElementById("profFullName").value.trim(),
+                company_name: document.getElementById("profCompany").value.trim(),
+                bio: document.getElementById("profBio").value.trim(),
+            };
+            try {
+                const res = await fetch("/api/profile", {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Failed to update profile.");
+                window.showToast(data.message, "success");
+            } catch (err) {
+                window.showToast(err.message, "error");
+            }
+        });
+    }
+
+    if (passwordForm) {
+        passwordForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                current_password: document.getElementById("currentPassword").value,
+                new_password: document.getElementById("newPassword").value,
+                confirm_password: document.getElementById("confirmNewPassword").value,
+            };
+            try {
+                const res = await fetch("/api/profile/password", {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Failed to change password.");
+                passwordForm.reset();
+                window.showToast(data.message, "success");
+            } catch (err) {
+                window.showToast(err.message, "error");
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

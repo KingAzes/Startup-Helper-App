@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Create Account — Diorite{% endblock %}
+
+{% block content %}
+<main class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="logo-slot">
+                <img src="/static/img/logo.png" alt="Diorite Logo"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <span class="logo-fallback" style="display:none;">D</span>
+            </div>
+            <h1>Create Diorite Account</h1>
+            <p>Start modeling US startup profit scenarios in seconds.</p>
+        </div>
+
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" action="/register" id="registerForm">
+            <div class="form-group">
+                <label class="form-label" for="full_name">Full Name</label>
+                <input class="form-input" type="text" id="full_name" name="full_name"
+                       placeholder="e.g. Jordan Vance" required minlength="2">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input class="form-input" type="email" id="email" name="email"
+                       placeholder="founder@startup.io" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input class="form-input" type="password" id="password" name="password"
+                       placeholder="Minimum 6 characters" required minlength="6">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="confirm_password">Confirm Password</label>
+                <input class="form-input" type="password" id="confirm_password" name="confirm_password"
+                       placeholder="Re-enter your password" required minlength="6">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+                Create Account &rarr;
+            </button>
+        </form>
+
+        <div class="divider-line">Already Registered?</div>
+
+        <a href="/login" class="btn btn-light btn-block">Sign In Instead</a>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Diorite — Startup Profit Intelligence{% endblock %}</title>
+    <!-- Ikon tab browser (Favicon) menggunakan logo -->
+    <link rel="icon" type="image/png" href="/static/img/logo.png">
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="/" class="brand-link" aria-label="Diorite Home">
+                <div class="logo-slot" title="Place custom logo at static/img/logo.png">
+                    <img src="/static/img/logo.png" alt="Diorite Logo"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <span class="logo-fallback" style="display:none;">D</span>
+                </div>
+                <span>DIORITE</span>
+                <span class="brand-tag">AI Profit</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">Home</a>
+                <a href="/#features" class="nav-link">Features</a>
+                <a href="/#dataset" class="nav-link">Dataset</a>
+                <a href="/#model" class="nav-link">AI Model</a>
+                <a href="/contact" class="nav-link {% if active_page == 'contact' %}active{% endif %}">Contact Us</a>
+                {% if user %}
+                    <a href="/dashboard" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+                    <a href="/profile" class="nav-link {% if active_page == 'profile' %}active{% endif %}">Profile</a>
+                    {% if user.role == 'admin' %}
+                        <a href="/admin" class="nav-link {% if active_page == 'admin' %}active{% endif %}">Admin Panel</a>
+                    {% endif %}
+                {% endif %}
+            </nav>
+
+            <div class="nav-actions">
+                {% if user %}
+                    <div class="user-pill">
+                        <span>{{ user.full_name }}</span>
+                        <span class="role-badge">{{ user.role }}</span>
+                    </div>
+                    <a href="/logout" class="btn btn-dark btn-sm">Logout</a>
+                {% else %}
+                    <a href="/register" class="btn btn-light btn-sm">Register</a>
+                    <a href="/login" class="btn btn-primary btn-sm">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    {% block content %}{% endblock %}
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div class="logo-slot" style="width:36px; height:36px; border-color:#FFFFFF;">
+                    <img src="/static/img/logo.png" alt="Diorite Logo"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <span class="logo-fallback" style="display:none; font-size:0.95rem;">D</span>
+                </div>
+                <div>
+                    <strong style="letter-spacing:-0.02em;">DIORITE</strong>
+                    <div style="font-size:0.82rem; color:#B4B4BE;">
+                        US Startup Profit Forecasting Platform &middot; Powered by FastAPI, Multiple Linear Regression &amp; PostgreSQL
+                    </div>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/#dataset">Dataset</a>
+                <a href="/#model">AI Architecture</a>
+                <a href="/contact">Contact Us</a>
+                {% if user %}
+                    <a href="/dashboard">Dashboard</a>
+                {% else %}
+                    <a href="/login">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </footer>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="/static/js/main.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
